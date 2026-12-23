@@ -1,0 +1,848 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مقهى توينز | القائمة الرقمية</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              yellow: '#F5C518',
+              amber: '#FFC107',
+              soft: '#FFF8DC',
+              cream: '#FFFDF5',
+              dark: '#1A1A1A',
+              charcoal: '#262626',
+            }
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #FFFDF5;
+      color: #1A1A1A;
+      overflow-x: hidden;
+    }
+
+    /* Hide scrollbars for horizontal category bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth card hover */
+    .menu-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .menu-card:active {
+      transform: scale(0.98);
+    }
+
+    /* Print styles for QR code modal */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #qr-print-area, #qr-print-area * {
+        visibility: visible;
+      }
+      #qr-print-area {
+        position: fixed;
+        inset: 0;
+        background: #FFFDF5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+    }
+  </style>
+</head>
+<body class="bg-brand-cream text-brand-dark pb-28">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="relative bg-brand-dark text-white overflow-hidden">
+    <!-- Decorative yellow background glow -->
+    <div class="absolute -top-20 -right-20 w-64 h-64 bg-brand-yellow/25 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-16 -left-16 w-56 h-56 bg-brand-amber/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-5xl mx-auto px-4 pt-6 pb-8 relative z-10">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Brand Logo & Name -->
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-brand-yellow text-brand-dark flex items-center justify-center shadow-lg shadow-brand-yellow/25 shrink-0">
+            <!-- Coffee Cup Icon SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+              <line x1="6" y1="2" x2="6" y2="4"/>
+              <line x1="10" y1="2" x2="10" y2="4"/>
+              <line x1="14" y1="2" x2="14" y2="4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
+              مقهى <span class="text-brand-yellow">توينز</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-amber-200/80 font-medium">Twins Cafe • القائمة الرقمية</p>
+          </div>
+        </div>
+
+        <!-- QR Code Button -->
+        <button id="open-qr-btn" type="button" class="flex items-center gap-2 bg-brand-yellow hover:bg-brand-amber text-brand-dark font-bold px-3.5 py-2.5 rounded-xl shadow-md transition active:scale-95 text-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/>
+            <path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/>
+            <path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>
+          </svg>
+          <span class="hidden sm:inline">رمز QR</span>
+        </button>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="mt-6 relative">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="ابحث عن بريوش، كريب، عصير فراولة، مانجا..."
+          class="w-full bg-white/95 text-brand-dark placeholder-gray-400 rounded-2xl py-3.5 pr-11 pl-10 text-sm sm:text-base font-medium shadow-lg focus:outline-none focus:ring-2 focus:ring-brand-yellow transition"
+        />
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <button id="clear-search-btn" type="button" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand-dark p-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== STICKY CATEGORY TABS ==================== -->
+  <nav class="sticky top-0 z-30 bg-brand-cream/95 backdrop-blur-md border-b border-amber-200/70 shadow-sm">
+    <div id="category-tabs" class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <!-- Populated dynamically via JS -->
+    </div>
+  </nav>
+
+  <!-- ==================== MENU CONTENT ==================== -->
+  <main class="max-w-5xl mx-auto px-4 pt-6">
+    <!-- Empty Search State -->
+    <div id="no-results" class="hidden text-center py-16 px-4">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-brand-soft flex items-center justify-center text-brand-amber">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-brand-dark">لم يتم العثور على نتائج</h3>
+      <p class="text-sm text-gray-500 mt-1">جرب البحث باسم آخر مثل: بريوش، دونت، مانجا، موخيتو</p>
+    </div>
+
+    <!-- Menu Sections Container -->
+    <div id="menu-container" class="space-y-10">
+      <!-- Populated dynamically via JS -->
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="max-w-5xl mx-auto px-4 mt-14 pt-6 border-t border-amber-200/60 text-center text-sm text-gray-500">
+    <p class="font-bold text-brand-dark">مقهى توينز <span class="text-brand-amber">•</span> Twins Cafe</p>
+    <p class="text-xs mt-1">جميع الأسعار بالدينار الليبي (د.ل)</p>
+  </footer>
+
+  <!-- ==================== FLOATING CART BAR ==================== -->
+  <div id="cart-bar" class="fixed bottom-4 inset-x-4 max-w-md mx-auto z-40 translate-y-28 opacity-0 pointer-events-none transition-all duration-300">
+    <button id="open-cart-btn" type="button" class="w-full bg-brand-dark text-white rounded-2xl px-4 py-3.5 shadow-2xl shadow-brand-dark/30 border border-brand-yellow/40 flex items-center justify-between gap-3 active:scale-95 transition">
+      <div class="flex items-center gap-3">
+        <span id="cart-count-badge" class="w-8 h-8 rounded-xl bg-brand-yellow text-brand-dark font-black flex items-center justify-center text-sm">0</span>
+        <span class="font-bold text-sm sm:text-base">عرض طلباتي</span>
+      </div>
+      <div class="text-left">
+        <span id="cart-total-bar" class="font-black text-brand-yellow text-base sm:text-lg">0 د.ل</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- ==================== CART DRAWER MODAL ==================== -->
+  <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+    <div id="cart-backdrop" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div class="absolute bottom-0 inset-x-0 max-w-lg mx-auto bg-brand-cream rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden animate-slide-up">
+      <!-- Handle & Header -->
+      <div class="p-4 border-b border-amber-200/70 flex items-center justify-between bg-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-yellow text-brand-dark flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+              <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="font-black text-lg text-brand-dark leading-tight">سلة طلباتك</h2>
+            <p class="text-xs text-gray-500">اعرض القائمة للنادل لتأكيد الطلب</p>
+          </div>
+        </div>
+        <button id="close-cart-btn" type="button" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Items List -->
+      <div id="cart-items-list" class="p-4 overflow-y-auto flex-1 space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Footer Total & Clear -->
+      <div class="p-4 bg-white border-t border-amber-200/70 space-y-3">
+        <div class="flex items-center justify-between text-base">
+          <span class="font-bold text-gray-600">الإجمالي التقريبي</span>
+          <span id="cart-total-modal" class="font-black text-xl text-brand-dark">0 د.ل</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="clear-cart-btn" type="button" class="px-4 py-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-sm transition">
+            إفراغ
+          </button>
+          <button id="confirm-cart-btn" type="button" class="flex-1 py-3 rounded-xl bg-brand-yellow hover:bg-brand-amber text-brand-dark font-black text-sm shadow-md transition active:scale-95">
+            تم • جاهز للعرض للنادل
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QR CODE MODAL ==================== -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="qr-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+    <div id="qr-print-area" class="relative bg-brand-cream rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center border-2 border-brand-yellow z-10">
+      <button id="close-qr-btn" type="button" class="print:hidden absolute top-4 left-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
+      </button>
+
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-yellow text-brand-dark flex items-center justify-center shadow-md mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+          <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-black text-brand-dark">مقهى <span class="text-brand-amber">توينز</span></h2>
+      <p class="text-sm text-gray-500 mt-1 mb-5">امسح الرمز لفتح قائمة الطعام على هاتفك</p>
+
+      <!-- QR Container -->
+      <div class="bg-white p-4 rounded-2xl shadow-inner border border-amber-200 inline-flex items-center justify-center mx-auto mb-5">
+        <div id="qrcode"></div>
+      </div>
+
+      <div class="print:hidden flex flex-col gap-2">
+        <button id="print-qr-btn" type="button" class="w-full py-3 rounded-xl bg-brand-dark hover:bg-brand-charcoal text-brand-yellow font-bold text-sm transition active:scale-95">
+          طباعة رمز الـ QR
+        </button>
+        <button id="copy-link-btn" type="button" class="w-full py-2.5 rounded-xl bg-brand-soft hover:bg-amber-200/70 text-brand-dark font-bold text-sm transition">
+          نسخ رابط المنيو
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SIZE PICKER MODAL (For Range Prices) ==================== -->
+  <div id="size-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="size-backdrop" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div class="relative bg-white rounded-3xl shadow-2xl max-w-xs w-full p-5 z-10 text-center">
+      <h3 id="size-modal-title" class="font-black text-lg text-brand-dark mb-1">اختر الحجم</h3>
+      <p class="text-xs text-gray-500 mb-4">هذا الصنف متوفر بحجمين</p>
+      <div class="space-y-2.5" id="size-options-container"></div>
+      <button id="close-size-btn" type="button" class="mt-4 w-full py-2.5 rounded-xl bg-gray-100 text-gray-600 font-bold text-sm">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST MESSAGE ==================== -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] bg-brand-dark text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-xl border border-brand-yellow/40 opacity-0 pointer-events-none transition-all duration-300">
+    تمت الإضافة إلى طلباتك
+  </div>
+
+  <script>
+    // ============================================================
+    // 1. IMAGE LIBRARY (Realistic, high-res Unsplash URLs)
+    // ============================================================
+    const IMG = {
+      // Brioche (Unified plain croissant image)
+      briocheChoc: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
+      briochePlain: "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=600&q=80",
+      briochePistachio: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80",
+      briocheHoney: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
+
+      // Donuts
+      donutChoc: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80",
+      donutGlazed: "https://images.unsplash.com/photo-1527515545081-5db817172677?auto=format&fit=crop&w=600&q=80",
+      donutPistachio: "https://images.unsplash.com/photo-1514517521153-1be72277b32f?auto=format&fit=crop&w=600&q=80",
+
+      // Cinnabon
+      cinnabon: "https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=600&q=80",
+      cinnabonTop: "https://images.unsplash.com/photo-1583527976767-a573802f704e?auto=format&fit=crop&w=600&q=80",
+
+      // Pastries
+      crepe: "https://images.unsplash.com/photo-1519676867240-f03562e64548?auto=format&fit=crop&w=600&q=80",
+      pancake: "https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=600&q=80",
+      waffle: "https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=600&q=80",
+
+      // Hot Drinks
+      espresso: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=600&q=80",
+      cappuccino: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=600&q=80",
+      arabicCoffee: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80",
+      tea: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=600&q=80",
+      hotChoc: "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=600&q=80",
+      water: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=600&q=80",
+
+      // Add-ons
+      nuts: "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?auto=format&fit=crop&w=600&q=80",
+      sauce: "https://images.unsplash.com/photo-1606312619070-d48b4c652a52?auto=format&fit=crop&w=600&q=80",
+      banana: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=600&q=80",
+
+      // Fresh Juices
+      mango: "https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=600&q=80",
+      strawberry: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=600&q=80",
+      guava: "https://images.unsplash.com/photo-1622597467836-f3285f2131b8?auto=format&fit=crop&w=600&q=80",
+      bananaJuice: "https://images.unsplash.com/photo-1577805947697-89e18249d767?auto=format&fit=crop&w=600&q=80",
+      lemonMint: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80",
+      avocado: "https://images.unsplash.com/photo-1604085792782-8d92f276d7d8?auto=format&fit=crop&w=600&q=80",
+
+      // Cold & Frozen
+      milkshake: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80",
+      milkshakeOreo: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=600&q=80",
+      mojito: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?auto=format&fit=crop&w=600&q=80",
+      iceCreamChoc: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=600&q=80",
+      iceCreamVanilla: "https://images.unsplash.com/photo-1570197788417-0e82375c9371?auto=format&fit=crop&w=600&q=80",
+      slushBerry: "https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=600&q=80",
+      slushMango: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=600&q=80",
+    };
+
+    const FALLBACK_IMG = "https://placehold.co/600x400/FFF8DC/1A1A1A?text=Twins+Cafe";
+
+    // ============================================================
+    // 2. COMPLETE MENU DATA (Exact Categories, Items & Prices)
+    // ============================================================
+    const MENU_DATA = [
+      {
+        id: "brioche",
+        title: "بريوش",
+        subtitle: "Brioche",
+        emoji: "🥐",
+        items: [
+          { name: "كرفل", price: 15, img: IMG.briocheChoc },
+          { name: "بريوش نوتيلا", price: 12, img: IMG.briocheChoc },
+          { name: "بريوش توينز", price: 17, img: IMG.briocheChoc, badge: "الأكثر طلباً" },
+          { name: "بريوش بستاشيو", price: 15, img: IMG.briocheChoc },
+          { name: "بريوش لوتس", price: 12, img: IMG.briocheChoc },
+          { name: "بريوش نوقا", price: 13, img: IMG.briocheChoc },
+          { name: "بريوش جبنة + عسل + زعتر", price: 14, img: IMG.briocheChoc },
+          { name: "بريوش زبدة + عسل + مكسرات", price: 10, img: IMG.briocheChoc },
+          { name: "بريوش سادة", price: 8, img: IMG.briocheChoc },
+          { name: "بريوش مكس بستاشيو", price: 15, img: IMG.briocheChoc },
+          { name: "بريوش مكس لوتس", price: 15, img: IMG.briocheChoc },
+          { name: "بريوش مكس نوقا", price: 15, img: IMG.briocheChoc },
+          { name: "بريوش مكس كندر", price: 17, img: IMG.briocheChoc },
+          { name: "بريوش دبي", price: 17, img: IMG.briocheChoc, badge: "جديد" },
+        ]
+      },
+      {
+        id: "donuts",
+        title: "دونت",
+        subtitle: "Donuts",
+        emoji: "🍩",
+        items: [
+          { name: "دونت نوتيلا", price: 12, img: IMG.donutChoc },
+          { name: "دونت بستاشيو", price: 15, img: IMG.donutChoc },
+          { name: "دونت لوتس", price: 12, img: IMG.donutChoc },
+          { name: "دونت نوقا", price: 15, img: IMG.donutChoc },
+        ]
+      },
+      {
+        id: "cinnabon",
+        title: "سنابون",
+        subtitle: "Cinnabon",
+        emoji: "🌀",
+        items: [
+          { name: "سنابون نوتيلا", price: 20, img: IMG.cinnabon },
+          { name: "سنابون بستاشيو", price: 23, img: IMG.cinnabonTop },
+          { name: "سنابون لوتس", price: 20, img: IMG.cinnabon },
+          { name: "سنابون نوقا", price: 23, img: IMG.cinnabonTop },
+          { name: "سنابون مكس", price: 25, img: IMG.cinnabonTop, badge: "مميز" },
+        ]
+      },
+      {
+        id: "pastries",
+        title: "المعجنات",
+        subtitle: "Pastries",
+        emoji: "🥞",
+        items: [
+          { name: "كريب كلاسيك", price: 30, img: IMG.crepe },
+          { name: "كريب توينز", price: 35, img: IMG.crepe, badge: "الأكثر طلباً" },
+          { name: "كريب دبي", price: 30, img: IMG.crepe, badge: "جديد" },
+          { name: "كريب كندر", price: 45, img: IMG.crepe },
+          { name: "كريب نوتيلا", price: 25, img: IMG.crepe },
+          { name: "كريب رول", price: 20, img: IMG.crepe },
+          { name: "كريب مكس", price: 28, img: IMG.crepe },
+          { name: "بان كيك (12 قطعة)", price: 20, img: IMG.pancake },
+          { name: "بان كيك (15 قطعة)", price: 23, img: IMG.pancake },
+          { name: "بان كيك توينز", price: 28, img: IMG.pancake },
+          { name: "وفل", price: 25, img: IMG.waffle },
+          { name: "اختراع", price: 25, img: IMG.waffle, badge: "خاص" },
+        ]
+      },
+      {
+        id: "hot-drinks",
+        title: "المشروبات الساخنة",
+        subtitle: "Hot Drinks",
+        emoji: "☕",
+        items: [
+          { name: "سبسيان", price: 5, img: IMG.espresso },
+          { name: "سنترا", price: 10, img: IMG.cappuccino },
+          { name: "سنترا توينز", price: 15, img: IMG.cappuccino },
+          { name: "سنترا تام", price: 22, img: IMG.cappuccino },
+          { name: "قهوة عربية", price: 5, img: IMG.arabicCoffee },
+          { name: "قهوة عربية دبل", price: 7, img: IMG.arabicCoffee },
+          { name: "شاهي تونسي", price: 3, img: IMG.tea },
+          { name: "كابتشينو إيطالي", price: 8, img: IMG.cappuccino },
+          { name: "كابتشينو عمره", price: 5, img: IMG.cappuccino },
+          { name: "مكياطة", price: 4, img: IMG.espresso },
+          { name: "مكياطة دبل", price: 6, img: IMG.espresso },
+          { name: "نسكافيه", price: 8, img: IMG.cappuccino },
+          { name: "نسكافيه تام", price: 14, img: IMG.cappuccino },
+          { name: "هوت شوكلت", price: 15, img: IMG.hotChoc },
+          { name: "هوت شوكلت كبير", price: 20, img: IMG.hotChoc },
+          { name: "ماء", price: 1, img: IMG.water },
+        ]
+      },
+      {
+        id: "addons",
+        title: "الإضافات",
+        subtitle: "Add-ons",
+        emoji: "✨",
+        items: [
+          { name: "إضافة نوتيلا", price: 4, img: IMG.sauce },
+          { name: "إضافة لوتس", price: 4, img: IMG.sauce },
+          { name: "إضافة نوقا", price: 4, img: IMG.sauce },
+          { name: "إضافة بستاشيو", price: 4, img: IMG.nuts },
+          { name: "إضافة موز", price: 3, img: IMG.banana },
+          { name: "إضافة مكسرات", price: 3, img: IMG.nuts },
+        ]
+      },
+      {
+        id: "juices",
+        title: "عصائر",
+        subtitle: "Fresh Juices",
+        emoji: "🥤",
+        items: [
+          { name: "مانجا", price: 10, img: IMG.mango },
+          { name: "فراولة", price: 9, img: IMG.strawberry },
+          { name: "جوافة", price: 10, img: IMG.guava },
+          { name: "موز", price: 10, img: IMG.bananaJuice },
+          { name: "مانجا مكسرات", price: 14, img: IMG.mango },
+          { name: "جوافة نعناع", price: 10, img: IMG.guava },
+          { name: "ليمون نعناع", price: 10, img: IMG.lemonMint },
+          { name: "فروبيه فراولة", price: 12, img: IMG.strawberry },
+          { name: "فروبيه مانجا", price: 12, img: IMG.mango },
+          { name: "موز + لوز + تمر", price: 14, img: IMG.bananaJuice },
+          { name: "أفوكادو", price: 20, img: IMG.avocado, badge: "طازج" },
+          { name: "أفوكادو تام", price: 25, img: IMG.avocado },
+          { name: "مانجا 1 لتر", price: 30, img: IMG.mango },
+          { name: "فراولة 1 لتر", price: 25, img: IMG.strawberry },
+          { name: "مانجا مكسرات 1 لتر", price: 38, img: IMG.mango },
+          { name: "جوافة 1 لتر", price: 25, img: IMG.guava },
+          { name: "فروبيه فراولة 1 لتر", price: 35, img: IMG.strawberry },
+          { name: "فروبيه مانجا 1 لتر", price: 35, img: IMG.mango },
+          { name: "جوافة مكسرات 1 لتر", price: 38, img: IMG.guava },
+        ]
+      },
+      {
+        id: "cold",
+        title: "مثلجات",
+        subtitle: "Cold & Frozen",
+        emoji: "🧊",
+        items: [
+          { name: "ميلك شيك نوتيلا", priceRange: [20, 28], img: IMG.milkshake },
+          { name: "ميلك شيك لوتس", priceRange: [20, 28], img: IMG.milkshake },
+          { name: "ميلك شيك نوتا", priceRange: [23, 30], img: IMG.milkshake },
+          { name: "ميلك شيك بستاشيو", priceRange: [23, 30], img: IMG.milkshake },
+          { name: "ميلك شيك أوريو", priceRange: [20, 28], img: IMG.milkshakeOreo },
+          { name: "ميلك شيك كندر", priceRange: [23, 30], img: IMG.milkshake },
+          { name: "ميلك شيك مكس", priceRange: [25, 30], img: IMG.milkshake, badge: "مميز" },
+          { name: "سموذي فراولة", price: 25, img: IMG.strawberry },
+          { name: "سموذي مانجا", price: 25, img: IMG.mango },
+          { name: "موخيتو ردبول", price: 28, img: IMG.mojito },
+          { name: "موخيتو مكس فلاي", price: 25, img: IMG.mojito },
+          { name: "موخيتو سفن", price: 25, img: IMG.mojito },
+          { name: "آيس كريم شوكولاتة", priceRange: [7, 10], img: IMG.iceCreamChoc },
+          { name: "آيس كريم فانيلا", priceRange: [7, 10], img: IMG.iceCreamVanilla },
+          { name: "سلاش توت", priceRange: [10, 20], img: IMG.slushBerry },
+          { name: "سلاش مانجا", priceRange: [10, 20], img: IMG.slushMango },
+          { name: "سلاش مكس", priceRange: [10, 20], img: IMG.slushBerry },
+          { name: "فروليتا", price: 20, img: IMG.strawberry },
+        ]
+      }
+    ];
+
+    // ============================================================
+    // 3. STATE MANAGEMENT
+    // ============================================================
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let cart = []; // [{ id, name, price, qty, img }]
+
+    const tabsContainer = document.getElementById('category-tabs');
+    const menuContainer = document.getElementById('menu-container');
+    const noResultsEl = document.getElementById('no-results');
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+
+    // ============================================================
+    // 4. RENDER FUNCTIONS
+    // ============================================================
+    function formatPrice(item) {
+      if (item.priceRange) {
+        return `${item.priceRange[0]} - ${item.priceRange[1]} د.ل`;
+      }
+      return `${item.price} د.ل`;
+    }
+
+    function renderCategoryTabs() {
+      const allTab = `
+        <button data-cat="all" class="cat-tab shrink-0 px-4 py-2 rounded-full text-sm font-bold transition ${
+          activeCategory === 'all'
+            ? 'bg-brand-yellow text-brand-dark shadow-md'
+            : 'bg-white text-gray-700 border border-amber-200/80 hover:bg-brand-soft'
+        }">
+          الكل
+        </button>
+      `;
+
+      const catTabs = MENU_DATA.map(cat => `
+        <button data-cat="${cat.id}" class="cat-tab shrink-0 px-4 py-2 rounded-full text-sm font-bold transition flex items-center gap-1.5 ${
+          activeCategory === cat.id
+            ? 'bg-brand-yellow text-brand-dark shadow-md'
+            : 'bg-white text-gray-700 border border-amber-200/80 hover:bg-brand-soft'
+        }">
+          <span>${cat.emoji}</span>
+          <span>${cat.title}</span>
+        </button>
+      `).join('');
+
+      tabsContainer.innerHTML = allTab + catTabs;
+
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderCategoryTabs();
+          renderMenu();
+          window.scrollTo({ top: 180, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderMenu() {
+      const query = searchQuery.trim().toLowerCase();
+      let html = '';
+      let totalVisibleItems = 0;
+
+      MENU_DATA.forEach(cat => {
+        if (activeCategory !== 'all' && activeCategory !== cat.id) return;
+
+        const filteredItems = cat.items.filter(item =>
+          item.name.toLowerCase().includes(query) || cat.title.toLowerCase().includes(query)
+        );
+
+        if (filteredItems.length === 0) return;
+        totalVisibleItems += filteredItems.length;
+
+        const cardsHtml = filteredItems.map((item, idx) => {
+          const itemKey = `${cat.id}-${idx}`;
+          const badgeHtml = item.badge
+            ? `<span class="absolute top-2.5 right-2.5 bg-brand-yellow text-brand-dark text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm">${item.badge}</span>`
+            : '';
+
+          return `
+            <div class="menu-card bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-100/90 flex flex-col justify-between">
+              <div class="relative h-36 sm:h-40 w-full bg-brand-soft overflow-hidden">
+                <img
+                  src="${item.img}"
+                  alt="${item.name}"
+                  loading="lazy"
+                  onerror="this.src='${FALLBACK_IMG}'"
+                  class="w-full h-full object-cover"
+                />
+                ${badgeHtml}
+              </div>
+              <div class="p-3 sm:p-3.5 flex flex-col flex-1 justify-between gap-2.5">
+                <h3 class="font-bold text-sm sm:text-base text-brand-dark leading-snug line-clamp-2">${item.name}</h3>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <span class="font-black text-brand-dark text-sm sm:text-base bg-brand-soft px-2.5 py-1 rounded-lg whitespace-nowrap">
+                    ${formatPrice(item)}
+                  </span>
+                  <button
+                    type="button"
+                    onclick="handleAddClick('${cat.id}', ${cat.items.indexOf(item)})"
+                    aria-label="إضافة ${item.name}"
+                    class="w-9 h-9 rounded-xl bg-brand-yellow hover:bg-brand-amber text-brand-dark font-black flex items-center justify-center shadow-sm active:scale-90 transition shrink-0"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14"/><path d="M12 5v14"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        html += `
+          <section id="section-${cat.id}" class="scroll-mt-20">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-xl bg-brand-yellow/25 border border-brand-yellow/50 flex items-center justify-center text-xl">${cat.emoji}</span>
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-black text-brand-dark leading-none">${cat.title}</h2>
+                  <span class="text-xs font-semibold text-gray-400">${cat.subtitle}</span>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-gray-500 bg-white px-2.5 py-1 rounded-full border border-amber-200/70">
+                ${filteredItems.length} أصناف
+              </span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      });
+
+      menuContainer.innerHTML = html;
+      noResultsEl.classList.toggle('hidden', totalVisibleItems > 0);
+    }
+
+    // ============================================================
+    // 5. CART & SIZE SELECTION LOGIC
+    // ============================================================
+    window.handleAddClick = function(catId, itemIdx) {
+      const cat = MENU_DATA.find(c => c.id === catId);
+      if (!cat) return;
+      const item = cat.items[itemIdx];
+      if (!item) return;
+
+      if (item.priceRange) {
+        openSizeModal(item);
+      } else {
+        addToCart(item.name, item.price, item.img);
+      }
+    };
+
+    function addToCart(name, price, img) {
+      const id = `${name}-${price}`;
+      const existing = cart.find(c => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id, name, price, qty: 1, img });
+      }
+      updateCartUI();
+      showToast(`تمت إضافة "${name}"`);
+    }
+
+    window.changeQty = function(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(c => c.id !== id);
+      }
+      updateCartUI();
+    };
+
+    function updateCartUI() {
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalPrice = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+
+      document.getElementById('cart-count-badge').textContent = totalQty;
+      document.getElementById('cart-total-bar').textContent = `${totalPrice} د.ل`;
+      document.getElementById('cart-total-modal').textContent = `${totalPrice} د.ل`;
+
+      const cartBar = document.getElementById('cart-bar');
+      if (totalQty > 0) {
+        cartBar.classList.remove('translate-y-28', 'opacity-0', 'pointer-events-none');
+      } else {
+        cartBar.classList.add('translate-y-28', 'opacity-0', 'pointer-events-none');
+      }
+
+      const listEl = document.getElementById('cart-items-list');
+      if (cart.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-gray-400 py-8 font-medium">سلة طلباتك فارغة حالياً</p>`;
+        return;
+      }
+
+      listEl.innerHTML = cart.map(item => `
+        <div class="flex items-center gap-3 bg-white p-2.5 rounded-2xl border border-amber-100 shadow-sm">
+          <img src="${item.img}" alt="${item.name}" onerror="this.src='${FALLBACK_IMG}'" class="w-14 h-14 rounded-xl object-cover shrink-0"/>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-bold text-sm text-brand-dark truncate">${item.name}</h4>
+            <p class="text-xs font-bold text-amber-600 mt-0.5">${item.price} د.ل للوحدة</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="changeQty('${item.id.replace(/'/g, "\\'")}', -1)" class="w-7 h-7 rounded-lg bg-gray-100 hover:bg-gray-200 font-black text-brand-dark flex items-center justify-center">-</button>
+            <span class="w-5 text-center font-black text-sm">${item.qty}</span>
+            <button type="button" onclick="changeQty('${item.id.replace(/'/g, "\\'")}', 1)" class="w-7 h-7 rounded-lg bg-brand-yellow hover:bg-brand-amber font-black text-brand-dark flex items-center justify-center">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Size Modal
+    const sizeModal = document.getElementById('size-modal');
+    function openSizeModal(item) {
+      document.getElementById('size-modal-title').textContent = item.name;
+      const container = document.getElementById('size-options-container');
+      container.innerHTML = `
+        <button type="button" id="pick-small" class="w-full py-3 px-4 rounded-xl bg-brand-soft hover:bg-brand-yellow border border-amber-200 flex items-center justify-between font-bold text-brand-dark transition">
+          <span>حجم عادي (وسط)</span>
+          <span class="font-black">${item.priceRange[0]} د.ل</span>
+        </button>
+        <button type="button" id="pick-large" class="w-full py-3 px-4 rounded-xl bg-brand-soft hover:bg-brand-yellow border border-amber-200 flex items-center justify-between font-bold text-brand-dark transition">
+          <span>حجم كبير</span>
+          <span class="font-black">${item.priceRange[1]} د.ل</span>
+        </button>
+      `;
+      sizeModal.classList.remove('hidden');
+
+      document.getElementById('pick-small').onclick = () => {
+        addToCart(`${item.name} (عادي)`, item.priceRange[0], item.img);
+        sizeModal.classList.add('hidden');
+      };
+      document.getElementById('pick-large').onclick = () => {
+        addToCart(`${item.name} (كبير)`, item.priceRange[1], item.img);
+        sizeModal.classList.add('hidden');
+      };
+    }
+
+    document.getElementById('close-size-btn').addEventListener('click', () => sizeModal.classList.add('hidden'));
+    document.getElementById('size-backdrop').addEventListener('click', () => sizeModal.classList.add('hidden'));
+
+    // Cart Modal Controls
+    const cartModal = document.getElementById('cart-modal');
+    document.getElementById('open-cart-btn').addEventListener('click', () => cartModal.classList.remove('hidden'));
+    document.getElementById('close-cart-btn').addEventListener('click', () => cartModal.classList.add('hidden'));
+    document.getElementById('cart-backdrop').addEventListener('click', () => cartModal.classList.add('hidden'));
+    document.getElementById('confirm-cart-btn').addEventListener('click', () => {
+      cartModal.classList.add('hidden');
+      showToast('جاهز! اعرض القائمة للنادل');
+    });
+    document.getElementById('clear-cart-btn').addEventListener('click', () => {
+      cart = [];
+      updateCartUI();
+      cartModal.classList.add('hidden');
+    });
+
+    // ============================================================
+    // 6. QR CODE MODAL
+    // ============================================================
+    const qrModal = document.getElementById('qr-modal');
+    let qrGenerated = false;
+
+    document.getElementById('open-qr-btn').addEventListener('click', () => {
+      qrModal.classList.remove('hidden');
+      if (!qrGenerated && typeof QRCode !== 'undefined') {
+        new QRCode(document.getElementById('qrcode'), {
+          text: window.location.href || 'https://twins-cafe-menu.example',
+          width: 190,
+          height: 190,
+          colorDark: '#1A1A1A',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        qrGenerated = true;
+      }
+    });
+
+    document.getElementById('close-qr-btn').addEventListener('click', () => qrModal.classList.add('hidden'));
+    document.getElementById('qr-backdrop').addEventListener('click', () => qrModal.classList.add('hidden'));
+    document.getElementById('print-qr-btn').addEventListener('click', () => window.print());
+
+    document.getElementById('copy-link-btn').addEventListener('click', () => {
+      const tempInput = document.createElement('input');
+      tempInput.value = window.location.href;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ رابط المنيو بنجاح');
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي');
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    // ============================================================
+    // 7. SEARCH & TOAST
+    // ============================================================
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+      renderMenu();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      renderMenu();
+    });
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2000);
+    }
+
+    // Initialize
+    renderCategoryTabs();
+    renderMenu();
+    updateCartUI();
+  </script>
+</body>
+</html>
+```
